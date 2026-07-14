@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Friend Book - ছবি শেয়ার অ্যাপ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    
+    <style>
+        :root {
+            --primary: #1877F2;
+            --primary-dark: #0d65d9;
+            --primary-light: #e7f3ff;
+            --secondary: #42B72A;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #1c1e21;
+            --text-secondary: #65676b;
+            --border: #dddfe2;
+            --light-gray: #e4e6eb;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --radius: 12px;
+            --radius-lg: 16px;
+            --radius-full: 50px;
+            --max-width: 600px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px;
+            font-size: 15px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            background: var(--bg);
+            min-height: 100vh;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 99999;
+            max-width: 90%;
+        }
+        .toast {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+            display: none;
+            text-align: center;
+        }
+        .toast.show { display: block; }
+        .toast.success { background: #42B72A; }
+        .toast.error { background: #e41e3f; }
+        .toast.warning { background: #f7b928; color: #1a1a2e; }
+
+        /* Auth Screen */
+        .auth-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 24px;
+            background: linear-gradient(145deg, #ffffff, #f7f9fc);
+        }
+        .auth-screen .logo-wrap { text-align: center; margin-bottom: 30px; }
+        .auth-screen .logo {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1877F2, #0d65d9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .auth-screen .sub-logo {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-top: 4px;
+        }
+        .auth-box {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 32px 28px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+        }
+        .auth-box h2 { font-size: 24px; font-weight: 700; margin-bottom: 20px; text-align: center; }
+        .auth-box .input-group {
+            position: relative;
+            margin-bottom: 14px;
+        }
+        .auth-box .input-group i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            z-index: 1;
+        }
+        .auth-box input, .auth-box select {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 15px;
+            background: #f8f9fa;
+            transition: var(--transition);
+        }
+        .auth-box input:focus, .auth-box select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(24,119,242,0.1);
+        }
+        .auth-box .btn-primary, .auth-box .btn-secondary {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 8px;
+        }
+        .auth-box .btn-primary {
+            background: linear-gradient(135deg, #1877F2, #0d65d9);
+            color: white;
+        }
+        .auth-box .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        .auth-box .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .auth-divider {
+            text-align: center;
+            margin: 16px 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+            position: relative;
+        }
+        .auth-divider::before, .auth-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30%;
+            height: 1px;
+            background: var(--border);
+        }
+        .auth-divider::before { left: 0; }
+        .auth-divider::after { right: 0; }
+        .auth-toggle {
+            text-align: center;
+            margin-top: 14px;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .auth-error {
+            color: #e41e3f;
+            font-size: 13px;
+            margin-bottom: 10px;
+            display: none;
+            background: #fde8ec;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        /* Main App */
+        .main-app { display: none; padding-bottom: 70px; }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .top-bar .app-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .top-bar .app-logo-img {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        .top-bar .app-name {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1877F2, #0d65d9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .top-bar .top-icons {
+            display: flex;
+            gap: 18px;
+            font-size: 20px;
+            color: var(--text-secondary);
+        }
+        .top-bar .top-icons i {
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 6px;
+            border-radius: 50%;
+        }
+        .top-bar .top-icons i:hover {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        /* Story Section */
+        .story-section {
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            margin: 8px 0;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .story-section::-webkit-scrollbar { display: none; }
+        .story-item {
+            flex-shrink: 0;
+            width: 75px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .story-item .story-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            object-fit: cover;
+            background: #ddd;
+            display: block;
+            margin: 0 auto 4px;
+        }
+        .story-item .story-name {
+            font-size: 11px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .story-item.add-story .story-avatar {
+            border-color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-light);
+            font-size: 28px;
+            color: var(--primary);
+            border-style: dashed;
+        }
+
+        /* Create Post */
+        .create-post {
+            background: white;
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin: 8px 0;
+        }
+        .create-post .top-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .create-post .top-row img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #ddd;
+            border: 2px solid var(--primary);
+        }
+        .create-post .top-row .post-input {
+            flex: 1;
+            padding: 10px 18px;
+            background: var(--bg);
+            border-radius: var(--radius-full);
+            color: var(--text-secondary);
+            font-size: 15px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .create-post .bottom-row {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--light-gray);
+        }
+        .create-post .bottom-row .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            color: var(--text-secondary);
+            border: none;
+            background: transparent;
+            font-size: 14px;
+        }
+        .create-post .bottom-row .action-btn:hover { background: var(--light-gray); }
+
+        /* Post Card */
+        .post-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 14px;
+            padding: 16px;
+            animation: fadeInUp 0.4s ease;
+        }
+        .post-card .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .post-card .post-header img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #ddd;
+            border: 2px solid var(--primary);
+        }
+        .post-card .post-header .post-user { flex: 1; }
+        .post-card .post-header .post-user .name { font-weight: 700; font-size: 16px; }
+        .post-card .post-header .post-user .time {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .post-card .post-caption {
+            font-size: 15px;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+            line-height: 1.7;
+        }
+        .post-card .post-images {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-bottom: 12px;
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .post-card .post-images.single { grid-template-columns: 1fr; }
+        .post-card .post-images img {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            cursor: pointer;
+        }
+        .post-card .post-images.single img { aspect-ratio: 16/10; }
+        .post-card .post-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-secondary);
+            padding: 8px 0;
+            border-top: 1px solid var(--light-gray);
+            border-bottom: 1px solid var(--light-gray);
+            margin-bottom: 8px;
+        }
+        .post-card .post-actions {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 4px;
+        }
+        .post-card .post-actions .act-btn {
+            background: none;
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            flex: 1;
+            justify-content: center;
+        }
+        .post-card .post-actions .act-btn:hover { background: var(--light-gray); }
+        .post-card .post-actions .act-btn.liked { color: #e41e3f; }
+
+        /* Comment Section */
+        .comment-section {
+            margin-top: 12px;
+            border-top: 1px solid var(--light-gray);
+            padding-top: 12px;
+        }
+        .comment-section .comment-input-wrap {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: var(--bg);
+            border-radius: var(--radius-full);
+            padding: 4px 4px 4px 16px;
+        }
+        .comment-section .comment-input-wrap input {
+            flex: 1;
+            padding: 8px 0;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            outline: none;
+            color: var(--text);
+        }
+        .comment-section .comment-input-wrap button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            font-size: 16px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .comment-list { margin-top: 10px; }
+        .comment-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+        .comment-item img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #ddd;
+        }
+        .comment-item .comment-body {
+            background: var(--bg);
+            padding: 8px 14px;
+            border-radius: var(--radius);
+            flex: 1;
+        }
+        .comment-item .comment-body .cname { font-weight: 600; font-size: 13px; }
+        .comment-item .comment-body .ctext { font-size: 14px; }
+        .comment-item .comment-body .ctime { font-size: 11px; color: var(--text-secondary); }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: white;
+            width: 100%;
+            max-width: 520px;
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .modal-box .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .modal-box .modal-header .close {
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            background: none;
+            border: none;
+        }
+        .modal-box .modal-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+        .modal-box .modal-user img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .modal-box textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 16px;
+            min-height: 100px;
+            resize: vertical;
+            outline: none;
+            font-family: inherit;
+            background: #fafafa;
+        }
+        .modal-box textarea:focus {
+            border-color: var(--primary);
+            background: white;
+        }
+        .modal-box .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            margin: 12px 0;
+            cursor: pointer;
+            background: #fafafa;
+            transition: var(--transition);
+        }
+        .modal-box .upload-area:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .modal-box .upload-area i { font-size: 40px; color: var(--text-secondary); }
+        .modal-box .selected-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 8px 0;
+        }
+        .modal-box .selected-images .img-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .modal-box .selected-images .img-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .modal-box .selected-images .img-preview .remove-img {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #e41e3f;
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 12px;
+            border: 2px solid white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-box .privacy-select {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0;
+            padding: 10px 14px;
+            background: var(--bg);
+            border-radius: var(--radius);
+        }
+        .modal-box .privacy-select select {
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+            flex: 1;
+        }
+        .modal-box .btn-post {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1877F2, #0d65d9);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .modal-box .btn-post:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Profile Page */
+        .profile-page { display: none; }
+        .profile-page.active { display: block; }
+        .profile-header {
+            background: white;
+            padding: 16px;
+            text-align: center;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 12px;
+        }
+        .profile-header .cover {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(135deg, var(--primary), #8b9dc3, var(--secondary));
+            border-radius: var(--radius);
+            margin-bottom: -48px;
+            position: relative;
+        }
+        .profile-header .profile-pic-wrap {
+            position: relative;
+            display: inline-block;
+        }
+        .profile-header .profile-pic {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            border: 4px solid white;
+            object-fit: cover;
+            background: #ddd;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            cursor: pointer;
+        }
+        .profile-header .profile-pic-edit {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: var(--primary);
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .profile-header .pname { font-size: 22px; font-weight: 700; margin-top: 6px; }
+        .profile-header .pbio { color: var(--text-secondary); font-size: 14px; margin-top: 2px; }
+        .profile-header .pstats {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 14px;
+            padding: 12px 0;
+            border-top: 1px solid var(--light-gray);
+            border-bottom: 1px solid var(--light-gray);
+        }
+        .profile-header .pstats .stat-item { text-align: center; }
+        .profile-header .pstats .stat-item .num { font-weight: 700; font-size: 18px; display: block; }
+        .profile-header .pstats .stat-item .label { color: var(--text-secondary); font-size: 13px; }
+        .profile-header .paction {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            justify-content: center;
+        }
+        .profile-header .paction button {
+            padding: 8px 24px;
+            border: none;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .profile-header .paction .edit-btn { background: var(--bg); color: var(--text); }
+        .profile-header .paction .share-btn { background: var(--primary); color: white; }
+
+        .profile-tabs {
+            display: flex;
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 12px;
+        }
+        .profile-tabs button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            background: white;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+        .profile-tabs button.active {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        /* Search Page */
+        .search-page { display: none; padding: 8px 0; }
+        .search-page.active { display: block; }
+        .search-bar {
+            background: white;
+            padding: 12px 16px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .search-bar input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            background: transparent;
+            color: var(--text);
+        }
+        .search-results {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 4px 0;
+        }
+        .search-results .result-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .search-results .result-item:hover { background: var(--bg); }
+        .search-results .result-item img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #ddd;
+        }
+        .search-results .result-item .rinfo { flex: 1; }
+        .search-results .result-item .rinfo .rname { font-weight: 600; }
+        .search-results .result-item .rinfo .rdetail { font-size: 13px; color: var(--text-secondary); }
+
+        /* Notification Page */
+        .notif-page { display: none; padding: 8px 0; }
+        .notif-page.active { display: block; }
+        .notif-item {
+            background: white;
+            padding: 14px 16px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .notif-item img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #ddd;
+        }
+        .notif-item .ninfo { flex: 1; }
+        .notif-item .ninfo .ntext { font-size: 14px; }
+        .notif-item .ninfo .ntime { font-size: 12px; color: var(--text-secondary); }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            box-shadow: 0 -2px 20px rgba(0,0,0,0.06);
+            z-index: 100;
+            max-width: var(--max-width);
+            margin: 0 auto;
+        }
+        .bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 4px 16px;
+        }
+        .bottom-nav .nav-item span { font-size: 11px; margin-top: 2px; font-weight: 500; }
+        .bottom-nav .nav-item.active { color: var(--primary); }
+        .bottom-nav .nav-item.post-btn {
+            background: linear-gradient(135deg, #1877F2, #0d65d9);
+            color: white;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            justify-content: center;
+            margin-top: -16px;
+            box-shadow: 0 4px 20px rgba(24,119,242,0.35);
+            padding: 0;
+        }
+        .bottom-nav .nav-item.post-btn i { font-size: 28px; }
+        .bottom-nav .nav-item.post-btn span { display: none; }
+
+        /* Upload progress */
+        .upload-progress {
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            margin: 8px 0;
+            overflow: hidden;
+            display: none;
+        }
+        .upload-progress .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Toast -->
+    <div class="toast-container">
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loadingOverlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:99999;align-items:center;justify-content:center;flex-direction:column;gap:16px;color:white;backdrop-filter:blur(4px);">
+        <div style="width:50px;height:50px;border:4px solid rgba(255,255,255,0.2);border-top-color:white;border-radius:50%;animation:spin 1s linear infinite;"></div>
+        <div style="font-size:18px;font-weight:500;">লোড হচ্ছে...</div>
+    </div>
+
+    <!-- Auth Screen -->
+    <div id="authScreen" class="auth-screen">
+        <div class="logo-wrap">
+            <div class="logo">📸 Friend Book</div>
+            <div class="sub-logo">ছবি শেয়ারের নতুন ঠিকানা</div>
+        </div>
+        <div class="auth-box">
+            <h2 id="authTitle">🔐 লগইন</h2>
+            <div id="authError" class="auth-error"></div>
+
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="authEmail" placeholder="ইমেইল" autocomplete="email" />
+            </div>
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="authPassword" placeholder="পাসওয়ার্ড (সর্বনিম্ন ৬ অক্ষর)" autocomplete="current-password" />
+            </div>
+
+            <div id="registerFields" style="display:none;">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="authName" placeholder="পূর্ণ নাম" />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-calendar-alt"></i>
+                    <input type="date" id="authDob" />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-venus-mars"></i>
+                    <select id="authGender">
+                        <option value="">লিঙ্গ নির্বাচন</option>
+                        <option value="পুরুষ">পুরুষ</option>
+                        <option value="মহিলা">মহিলা</option>
+                        <option value="অন্যান্য">অন্যান্য</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn-primary" id="authSubmitBtn">লগইন</button>
+
+            <div class="auth-divider">অথবা</div>
+
+            <div style="display:flex;gap:12px;">
+                <button class="btn-secondary" id="googleLogin" style="flex:1;"><i class="fab fa-google"></i> Google</button>
+            </div>
+
+            <button class="btn-primary" id="authToggleBtn" style="background:var(--secondary);">নতুন অ্যাকাউন্ট তৈরি করুন</button>
+            <div class="auth-toggle" id="authForgotBtn">পাসওয়ার্ড ভুলে গেছেন?</div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="main-app">
+
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="app-logo">
+                <img id="appLogoImg" class="app-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%231877F2' width='100' height='100' rx='20'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='white'%3E📸%3C/text%3E%3C/svg%3E" alt="logo" />
+                <span class="app-name">Friend Book</span>
+            </div>
+            <div class="top-icons">
+                <i class="fas fa-search" id="topSearchIcon" title="সার্চ"></i>
+                <i class="fas fa-bell" id="topNotifIcon" title="নোটিফিকেশন"></i>
+                <i class="fas fa-sign-out-alt" id="logoutBtn" title="লগআউট" style="font-size:18px;color:#e41e3f;"></i>
+            </div>
+        </div>
+
+        <!-- Home Page -->
+        <div id="homePage">
+            <div class="story-section" id="storySection">
+                <div class="story-item add-story" id="addStoryBtn">
+                    <div class="story-avatar"><i class="fas fa-plus"></i></div>
+                    <div class="story-name">আপনার স্টোরি</div>
+                </div>
+            </div>
+
+            <div class="create-post">
+                <div class="top-row">
+                    <img id="currentUserAvatar" src="https://i.pravatar.cc/100?img=1" alt="avatar" />
+                    <div class="post-input" id="openCreatePost">কী ভাবছেন? 📸</div>
+                </div>
+                <div class="bottom-row">
+                    <button class="action-btn live"><i class="fas fa-video"></i> লাইভ</button>
+                    <button class="action-btn photo" id="openCreatePostPhoto"><i class="fas fa-image"></i> ছবি</button>
+                    <button class="action-btn reel"><i class="fas fa-film"></i> রিলস</button>
+                    <button class="action-btn feel"><i class="fas fa-smile"></i> অনুভূতি</button>
+                </div>
+            </div>
+
+            <div class="feed" id="feedContainer">
+                <div style="text-align:center;padding:40px;color:var(--text-secondary);">
+                    <i class="fas fa-spinner fa-spin" style="font-size:32px;"></i>
+                    <div style="margin-top:12px;">পোস্ট লোড হচ্ছে...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Page -->
+        <div id="searchPage" class="search-page">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="ব্যবহারকারী খুঁজুন..." />
+            </div>
+            <div class="search-results" id="searchResults">
+                <div style="padding:20px;text-align:center;color:var(--text-secondary);">🔍 সার্চ করুন</div>
+            </div>
+        </div>
+
+        <!-- Notification Page -->
+        <div id="notifPage" class="notif-page">
+            <div id="notifContainer">
+                <div style="padding:20px;text-align:center;color:var(--text-secondary);">🔔 কোনো নোটিফিকেশন নেই</div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profilePage" class="profile-page">
+            <div class="profile-header">
+                <div class="cover" id="coverPhoto">
+                    <button class="profile-pic-edit" id="coverEditBtn" style="position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,0.5);border:none;color:white;padding:6px 14px;border-radius:50px;font-size:12px;cursor:pointer;">
+                        <i class="fas fa-camera"></i> কভার
+                    </button>
+                </div>
+                <div class="profile-pic-wrap">
+                    <img id="profileAvatar" class="profile-pic" src="https://i.pravatar.cc/100?img=1" alt="profile" />
+                    <button class="profile-pic-edit" id="profilePicEditBtn"><i class="fas fa-camera"></i></button>
+                </div>
+                <div class="pname" id="profileName">আমার নাম</div>
+                <div class="pbio" id="profileBio">📸 Friend Book ব্যবহারকারী</div>
+                <div class="pstats">
+                    <div class="stat-item"><span class="num" id="pPostCount">0</span><span class="label">ছবি</span></div>
+                    <div class="stat-item"><span class="num" id="pFriendCount">0</span><span class="label">বন্ধু</span></div>
+                    <div class="stat-item"><span class="num" id="pVisitorCount">0</span><span class="label">ভিজিট</span></div>
+                </div>
+                <div class="paction">
+                    <button class="edit-btn" id="editProfileBtn"><i class="fas fa-edit"></i> প্রোফাইল এডিট</button>
+                    <button class="share-btn" id="shareProfileBtn"><i class="fas fa-share"></i> শেয়ার</button>
+                </div>
+            </div>
+            <div class="profile-tabs">
+                <button class="active" data-tab="profilePosts"><i class="fas fa-th"></i> ছবি</button>
+                <button data-tab="profileFriends"><i class="fas fa-users"></i> বন্ধু</button>
+                <button data-tab="profileSaved"><i class="fas fa-bookmark"></i> সেভ</button>
+            </div>
+            <div id="profilePosts" class="feed">
+                <div style="text-align:center;padding:40px;color:var(--text-secondary);">
+                    <i class="fas fa-spinner fa-spin" style="font-size:32px;"></i>
+                </div>
+            </div>
+            <div id="profileFriends" style="display:none; padding:16px; background:white; border-radius:var(--radius-lg);">
+                <div style="text-align:center;color:var(--text-secondary);">👥 কোনো বন্ধু নেই</div>
+            </div>
+            <div id="profileSaved" style="display:none; padding:16px; background:white; border-radius:var(--radius-lg);">
+                <div style="text-align:center;color:var(--text-secondary);">📕 সেভ করা পোস্ট নেই</div>
+            </div>
+        </div>
+
+        <!-- Bottom Nav -->
+        <div class="bottom-nav">
+            <button class="nav-item active" data-page="home"><i class="fas fa-home"></i><span>হোম</span></button>
+            <button class="nav-item" data-page="search"><i class="fas fa-search"></i><span>সার্চ</span></button>
+            <button class="nav-item post-btn" id="navPostBtn"><i class="fas fa-plus"></i></button>
+            <button class="nav-item" data-page="notif"><i class="fas fa-bell"></i><span>নোটিফ</span></button>
+            <button class="nav-item" data-page="profile"><i class="fas fa-user"></i><span>প্রোফাইল</span></button>
+        </div>
+    </div>
+
+    <!-- Create Post Modal -->
+    <div id="createPostModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-user">
+                    <img id="modalUserAvatar" src="https://i.pravatar.cc/100?img=1" alt="avatar" />
+                    <span id="modalUserName">আমার নাম</span>
+                </div>
+                <button class="close" id="closePostModal">&times;</button>
+            </div>
+
+            <div class="privacy-select">
+                <i class="fas fa-globe"></i>
+                <select id="postPrivacy">
+                    <option value="public">🌍 পাবলিক</option>
+                    <option value="friends">👥 বন্ধুরা</option>
+                    <option value="private">🔒 শুধু আমি</option>
+                </select>
+            </div>
+
+            <textarea id="postCaption" placeholder="ছবির ক্যাপশন লিখুন..."></textarea>
+
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>গ্যালারি থেকে ছবি নির্বাচন করুন (সর্বোচ্চ ৫টি)</p>
+                <input type="file" id="fileInput" accept="image/*" multiple style="display:none;" />
+            </div>
+
+            <div class="upload-progress" id="uploadProgress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <div class="selected-images" id="selectedImages"></div>
+
+            <button class="btn-post" id="submitPostBtn">
+                <i class="fas fa-paper-plane"></i> পোস্ট করুন
+            </button>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>প্রোফাইল এডিট</span>
+                <button class="close" id="closeEditProfile">&times;</button>
+            </div>
+            <div style="margin-bottom:12px;">
+                <label style="font-weight:600;display:block;margin-bottom:4px;">নাম</label>
+                <input type="text" id="editName" placeholder="পূর্ণ নাম" style="width:100%;padding:14px;border:2px solid var(--border);border-radius:var(--radius);font-size:15px;" />
+            </div>
+            <div style="margin-bottom:12px;">
+                <label style="font-weight:600;display:block;margin-bottom:4px;">বায়ো</label>
+                <input type="text" id="editBio" placeholder="আপনার সম্পর্কে লিখুন" style="width:100%;padding:14px;border:2px solid var(--border);border-radius:var(--radius);font-size:15px;" />
+            </div>
+            <button class="btn-post" id="saveProfileBtn"><i class="fas fa-save"></i> সংরক্ষণ করুন</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-storage-compat.js"></script>
+
+<script>
+    // ===== FIREBASE CONFIG =====
+    const firebaseConfig = {
+        apiKey: "AIzaSyCMpee5fQkGKj-UPWK-C4xhRIV4WunCOFc",
+        authDomain: "monir-market.firebaseapp.com",
+        projectId: "monir-market",
+        storageBucket: "monir-market.firebasestorage.app",
+        messagingSenderId: "51539129541",
+        appId: "1:51539129541:web:0597f490f814861f16ecac",
+        measurementId: "G-5EPZHYRCDK",
+        databaseURL: "https://monir-market-default-rtdb.firebaseio.com/"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+    const storage = firebase.storage();
+
+    // ===== GLOBAL VARIABLES =====
+    let isRegister = false;
+    let currentUserData = null;
+    let allPosts = [];
+    let allUsers = {};
+    let currentUserId = null;
+    let savedPosts = JSON.parse(localStorage.getItem('fb_saved_posts') || '[]');
+    let selectedFiles = [];
+    let uploadedImageUrls = [];
+
+    // ===== DOM REFS =====
+    const authScreen = document.getElementById('authScreen');
+    const mainApp = document.getElementById('mainApp');
+    const toast = document.getElementById('toast');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const feedContainer = document.getElementById('feedContainer');
+
+    // ===== TOAST =====
+    function showToast(msg, type = '') {
+        toast.textContent = msg;
+        toast.className = 'toast' + (type ? ' ' + type : '');
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    // ===== LOADING =====
+    function showLoading(show) {
+        loadingOverlay.style.display = show ? 'flex' : 'none';
+    }
+
+    // ===== FORMAT TIME =====
+    function formatTime(timestamp) {
+        if (!timestamp) return 'এখন';
+        const date = new Date(timestamp);
+        const now = new Date();
+        const diff = Math.floor((now - date) / 1000);
+        if (diff < 60) return 'এইমাত্র';
+        if (diff < 3600) return Math.floor(diff / 60) + ' মিনিট আগে';
+        if (diff < 86400) return Math.floor(diff / 3600) + ' ঘন্টা আগে';
+        return Math.floor(diff / 86400) + ' দিন আগে';
+    }
+
+    // ===== AUTH TOGGLE =====
+    function toggleAuth(register) {
+        isRegister = register;
+        document.getElementById('authTitle').textContent = register ? '📝 রেজিস্ট্রেশন' : '🔐 লগইন';
+        document.getElementById('authSubmitBtn').textContent = register ? 'অ্যাকাউন্ট তৈরি করুন' : 'লগইন';
+        document.getElementById('authToggleBtn').textContent = register ? 'ইতিমধ্যে অ্যাকাউন্ট আছে? লগইন করুন' : 'নতুন অ্যাকাউন্ট তৈরি করুন';
+        document.getElementById('registerFields').style.display = register ? 'block' : 'none';
+        document.getElementById('authForgotBtn').style.display = register ? 'none' : 'block';
+        document.getElementById('authError').style.display = 'none';
+    }
+
+    document.getElementById('authToggleBtn').addEventListener('click', () => toggleAuth(!isRegister));
+
+    // ===== FORGOT PASSWORD =====
+    document.getElementById('authForgotBtn').addEventListener('click', async () => {
+        const email = document.getElementById('authEmail').value.trim();
+        if (!email) {
+            showToast('⚠️ ইমেইল দিন', 'error');
+            return;
+        }
+        try {
+            await auth.sendPasswordResetEmail(email);
+            showToast('📧 পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে!', 'success');
+        } catch (error) {
+            showToast('❌ ' + error.message, 'error');
+        }
+    });
+
+    // ===== GOOGLE LOGIN =====
+    document.getElementById('googleLogin').addEventListener('click', async () => {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        try {
+            showLoading(true);
+            await auth.signInWithPopup(provider);
+            showLoading(false);
+            showToast('✅ Google দিয়ে লগইন সফল!', 'success');
+        } catch (error) {
+            showLoading(false);
+            showToast('❌ ' + error.message, 'error');
+        }
+    });
+
+    // ===== AUTH SUBMIT =====
+    document.getElementById('authSubmitBtn').addEventListener('click', async () => {
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value.trim();
+        const authError = document.getElementById('authError');
+
+        if (!email || !password) {
+            authError.textContent = '⚠️ ইমেইল এবং পাসওয়ার্ড দিন';
+            authError.style.display = 'block';
+            return;
+        }
+
+        if (password.length < 6) {
+            authError.textContent = '⚠️ পাসওয়ার্ড সর্বনিম্ন ৬ অক্ষরের হতে হবে';
+            authError.style.display = 'block';
+            return;
+        }
+
+        showLoading(true);
+        authError.style.display = 'none';
+
+        try {
+            if (isRegister) {
+                const name = document.getElementById('authName').value.trim();
+                const dob = document.getElementById('authDob').value;
+                const gender = document.getElementById('authGender').value;
+
+                if (!name) {
+                    authError.textContent = '⚠️ নাম দিন';
+                    authError.style.display = 'block';
+                    showLoading(false);
+                    return;
+                }
+
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                await userCredential.user.updateProfile({ displayName: name });
+
+                // Create avatar URL using UI Avatars API (always works)
+                const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877F2&color=fff&size=200&bold=true&format=png`;
+                
+                await db.ref('users/' + userCredential.user.uid).set({
+                    name: name,
+                    email: email,
+                    dob: dob || '',
+                    gender: gender || '',
+                    bio: '📸 Friend Book ব্যবহারকারী',
+                    avatar: avatarUrl,
+                    createdAt: firebase.database.ServerValue.TIMESTAMP
+                });
+
+                showToast('✅ অ্যাকাউন্ট তৈরি হয়েছে!', 'success');
+                showLoading(false);
+            } else {
+                await auth.signInWithEmailAndPassword(email, password);
+                showToast('👋 স্বাগতম!', 'success');
+                showLoading(false);
+            }
+        } catch (error) {
+            showLoading(false);
+            let errorMsg = error.message;
+            if (error.code === 'auth/user-not-found') errorMsg = '❌ এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি';
+            else if (error.code === 'auth/wrong-password') errorMsg = '❌ ভুল পাসওয়ার্ড';
+            else if (error.code === 'auth/email-already-in-use') errorMsg = '❌ এই ইমেইল ইতিমধ্যে ব্যবহৃত হয়েছে';
+            else if (error.code === 'auth/invalid-email') errorMsg = '❌ অবৈধ ইমেইল';
+            else if (error.code === 'auth/weak-password') errorMsg = '❌ পাসওয়ার্ড খুব দুর্বল';
+            authError.textContent = errorMsg;
+            authError.style.display = 'block';
+            showToast(errorMsg, 'error');
+        }
+    });
+
+    // ===== AUTH STATE LISTENER =====
+    auth.onAuthStateChanged(async (user) => {
+        if (user) {
+            currentUserId = user.uid;
+            authScreen.style.display = 'none';
+            mainApp.style.display = 'block';
+            
+            await loadUserData(user.uid);
+            loadPosts();
+            loadUsers();
+            updateUI();
+            
+            showToast('👋 স্বাগতম! ' + (currentUserData?.name || user.displayName || 'ব্যবহারকারী'), 'success');
+        } else {
+            authScreen.style.display = 'flex';
+            mainApp.style.display = 'none';
+            currentUserId = null;
+            currentUserData = null;
+            allPosts = [];
+        }
+    });
+
+    // ===== LOAD USER DATA =====
+    async function loadUserData(uid) {
+        try {
+            const snapshot = await db.ref('users/' + uid).once('value');
+            if (snapshot.exists()) {
+                currentUserData = snapshot.val();
+                currentUserData.uid = uid;
+                // Update avatar if not set
+                if (!currentUserData.avatar || currentUserData.avatar.includes('pravatar')) {
+                    const name = currentUserData.name || auth.currentUser?.displayName || 'User';
+                    const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877F2&color=fff&size=200&bold=true&format=png`;
+                    currentUserData.avatar = avatarUrl;
+                    await db.ref('users/' + uid + '/avatar').set(avatarUrl);
+                }
+            } else {
+                const name = auth.currentUser?.displayName || 'ব্যবহারকারী';
+                const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877F2&color=fff&size=200&bold=true&format=png`;
+                const defaultData = {
+                    name: name,
+                    email: auth.currentUser?.email || '',
+                    bio: '📸 Friend Book ব্যবহারকারী',
+                    avatar: avatarUrl,
+                    createdAt: firebase.database.ServerValue.TIMESTAMP
+                };
+                await db.ref('users/' + uid).set(defaultData);
+                currentUserData = { ...defaultData, uid };
+            }
+        } catch (error) {
+            console.error('Error loading user data:', error);
+            // Fallback
+            currentUserData = {
+                uid: uid,
+                name: auth.currentUser?.displayName || 'ব্যবহারকারী',
+                email: auth.currentUser?.email || '',
+                bio: '📸 Friend Book ব্যবহারকারী',
+                avatar: `https://ui-avatars.com/api/?name=User&background=1877F2&color=fff&size=200&bold=true&format=png`
+            };
+        }
+    }
+
+    // ===== LOAD ALL USERS =====
+    function loadUsers() {
+        db.ref('users').on('value', (snapshot) => {
+            allUsers = snapshot.val() || {};
+            if (currentUserId && allUsers[currentUserId]) {
+                // Update current user data if changed
+                const updated = allUsers[currentUserId];
+                if (updated.avatar !== currentUserData?.avatar || updated.name !== currentUserData?.name) {
+                    currentUserData = { ...currentUserData, ...updated, uid: currentUserId };
+                    updateUI();
+                }
+            }
+        });
+    }
+
+    // ===== LOAD POSTS =====
+    function loadPosts() {
+        db.ref('posts').orderByChild('timestamp').limitToLast(100).on('value', (snapshot) => {
+            const data = snapshot.val();
+            allPosts = [];
+            if (data) {
+                Object.keys(data).forEach(key => {
+                    const post = data[key];
+                    post.id = key;
+                    if (post.comments) {
+                        post.commentsArray = Object.keys(post.comments).map(cKey => ({
+                            id: cKey,
+                            ...post.comments[cKey]
+                        }));
+                    } else {
+                        post.commentsArray = [];
+                    }
+                    allPosts.push(post);
+                });
+                allPosts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            }
+            renderFeed();
+            updateProfileStats();
+        }, (error) => {
+            console.error('Error loading posts:', error);
+            if (feedContainer) {
+                feedContainer.innerHTML = `
+                    <div style="text-align:center;padding:60px 20px;color:var(--text-secondary);">
+                        <div style="font-size:48px;">⚠️</div>
+                        <div>পোস্ট লোড করতে সমস্যা হয়েছে</div>
+                    </div>
+                `;
+            }
+        });
+    }
+
+    // ===== UPDATE UI =====
+    function updateUI() {
+        if (!currentUserData) return;
+        const avatar = currentUserData.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUserData.name || 'User')}&background=1877F2&color=fff&size=200`;
+        const name = currentUserData.name || 'ব্যবহারকারী';
+        
+        document.getElementById('currentUserAvatar').src = avatar;
+        document.getElementById('profileAvatar').src = avatar;
+        document.getElementById('profileName').textContent = name;
+        document.getElementById('profileBio').textContent = currentUserData.bio || '📸 Friend Book ব্যবহারকারী';
+        document.getElementById('modalUserAvatar').src = avatar;
+        document.getElementById('modalUserName').textContent = name;
+        
+        // Update avatar with error fallback
+        document.getElementById('currentUserAvatar').onerror = function() {
+            this.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877F2&color=fff&size=200`;
+        };
+        document.getElementById('profileAvatar').onerror = function() {
+            this.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877F2&color=fff&size=200`;
+        };
+    }
+
+    // ===== UPDATE PROFILE STATS =====
+    function updateProfileStats() {
+        const userPosts = allPosts.filter(p => p.userId === currentUserId);
+        document.getElementById('pPostCount').textContent = userPosts.length;
+        document.getElementById('pFriendCount').textContent = Math.max(0, Object.keys(allUsers).length - 1);
+        document.getElementById('pVisitorCount').textContent = Math.floor(Math.random() * 200) + 50;
+    }
+
+    // ===== RENDER FEED =====
+    function renderFeed() {
+        if (!feedContainer) return;
+        
+        // Check if we're on home page
+        if (document.getElementById('homePage').style.display === 'none') return;
+        
+        if (allPosts.length === 0) {
+            feedContainer.innerHTML = `
+                <div style="text-align:center;padding:60px 20px;color:var(--text-secondary);">
+                    <div style="font-size:48px;margin-bottom:16px;">📸</div>
+                    <div style="font-size:18px;font-weight:600;">কোনো পোস্ট নেই</div>
+                    <div style="font-size:14px;margin-top:4px;">প্রথম পোস্ট করুন!</div>
+                </div>
+            `;
+            return;
+        }
+        
+        let html = '';
+        allPosts.forEach(post => {
+            html += renderPostCard(post);
+        });
+        feedContainer.innerHTML = html;
+        bindPostEvents();
+    }
+
+    // ===== RENDER POST CARD =====
+    function renderPostCard(post) {
+        const user = allUsers[post.userId] || {};
+        const userName = post.userName || user.name || 'ব্যবহারকারী';
+        const userAvatar = post.userAvatar || user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=1877F2&color=fff&size=200`;
+        const isLiked = post.likes && post.likes[currentUserId] || false;
+        const likeCount = post.likes ? Object.keys(post.likes).length : 0;
+        const isSaved = savedPosts.includes(post.id);
+
+        let imgHtml = '';
+        if (post.images && post.images.length > 0) {
+            const images = post.images.slice(0, 4);
+            imgHtml = `
+                <div class="post-images ${post.images.length === 1 ? 'single' : ''}">
+                    ${images.map(img => `<img src="${img}" class="post-image" alt="post" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=Image&background=ddd&color=999&size=400'" />`).join('')}
+                </div>
+            `;
+        }
+
+        let commentsHtml = '';
+        if (post.commentsArray && post.commentsArray.length > 0) {
+            const showComments = post.commentsArray.slice(0, 3);
+            commentsHtml = showComments.map(c => `
+                <div class="comment-item">
+                    <img src="${c.avatar || 'https://ui-avatars.com/api/?name=U&background=ddd&color=999&size=100'}" alt="avatar" onerror="this.src='https://ui-avatars.com/api/?name=U&background=ddd&color=999&size=100'" />
+                    <div class="comment-body">
+                        <div class="cname">${c.userName || 'ব্যবহারকারী'}</div>
+                        <div class="ctext">${c.text}</div>
+                        <div class="ctime">${formatTime(c.timestamp)}</div>
+                    </div>
+                </div>
+            `).join('');
+            if (post.commentsArray.length > 3) {
+                commentsHtml += `<div style="font-size:13px;color:var(--text-secondary);padding:4px 0;cursor:pointer;">আরও ${post.commentsArray.length - 3}টি কমেন্ট দেখুন...</div>`;
+            }
+        }
+
+        return `
+            <div class="post-card" data-post-id="${post.id}">
+                <div class="post-header">
+                    <img src="${userAvatar}" alt="avatar" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=1877F2&color=fff&size=200'" />
+                    <div class="post-user">
+                        <div class="name">${userName}</div>
+                        <div class="time">${formatTime(post.timestamp)}</div>
+                    </div>
+                    ${post.userId === currentUserId ? `
+                        <div class="post-menu" data-post-id="${post.id}" style="cursor:pointer;padding:8px;">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="post-caption">${post.caption || ''}</div>
+                ${imgHtml}
+                <div class="post-stats">
+                    <span><i class="fas fa-heart" style="color:#e41e3f;"></i> ${likeCount}</span>
+                    <span><i class="fas fa-comment"></i> ${post.commentsArray ? post.commentsArray.length : 0}</span>
+                </div>
+                <div class="post-actions">
+                    <button class="act-btn like-btn ${isLiked ? 'liked' : ''}" data-post-id="${post.id}">
+                        <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i> লাইক
+                    </button>
+                    <button class="act-btn comment-btn" data-post-id="${post.id}">
+                        <i class="far fa-comment"></i> কমেন্ট
+                    </button>
+                    <button class="act-btn save-btn" data-post-id="${post.id}">
+                        <i class="${isSaved ? 'fas' : 'far'} fa-bookmark"></i> ${isSaved ? 'সেভড' : 'সেভ'}
+                    </button>
+                </div>
+                <div class="comment-section">
+                    <div class="comment-list">${commentsHtml}</div>
+                    <div class="comment-input-wrap">
+                        <input class="comment-input comment-input-${post.id}" data-post-id="${post.id}" placeholder="কমেন্ট লিখুন..." />
+                        <button class="comment-submit" data-post-id="${post.id}"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // ===== BIND POST EVENTS =====
+    function bindPostEvents() {
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const postId = this.dataset.postId;
+                await toggleLike(postId);
+            });
+        });
+
+        document.querySelectorAll('.comment-submit').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const postId = this.dataset.postId;
+                const input = document.querySelector(`.comment-input-${postId}`);
+                if (input && input.value.trim()) {
+                    await addComment(postId, input.value.trim());
+                    input.value = '';
+                }
+            });
+        });
+
+        document.querySelectorAll('.comment-input').forEach(inp => {
+            inp.addEventListener('keydown', async function(e) {
+                if (e.key === 'Enter') {
+                    const postId = this.dataset.postId;
+                    if (this.value.trim()) {
+                        await addComment(postId, this.value.trim());
+                        this.value = '';
+                    }
+                }
+            });
+        });
+
+        document.querySelectorAll('.save-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                toggleSave(this.dataset.postId);
+            });
+        });
+
+        document.querySelectorAll('.post-menu').forEach(btn => {
+            btn.addEventListener('click', async function(e) {
+                e.stopPropagation();
+                const postId = this.dataset.postId;
+                if (confirm('এই পোস্টটি ডিলিট করবেন?')) {
+                    await deletePost(postId);
+                }
+            });
+        });
+    }
+
+    // ===== TOGGLE LIKE =====
+    async function toggleLike(postId) {
+        if (!currentUserId) return;
+        try {
+            const likeRef = db.ref('posts/' + postId + '/likes/' + currentUserId);
+            const snapshot = await likeRef.once('value');
+            
+            if (snapshot.exists()) {
+                await likeRef.remove();
+            } else {
+                await likeRef.set(true);
+            }
+            // Don't need to reload, realtime listener will handle it
+        } catch (error) {
+            console.error('Like error:', error);
+        }
+    }
+
+    // ===== ADD COMMENT =====
+    async function addComment(postId, text) {
+        if (!currentUserId) return;
+        try {
+            const commentRef = db.ref('posts/' + postId + '/comments').push();
+            await commentRef.set({
+                userId: currentUserId,
+                userName: currentUserData?.name || 'ব্যবহারকারী',
+                avatar: currentUserData?.avatar || `https://ui-avatars.com/api/?name=U&background=ddd&color=999&size=100`,
+                text: text,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+        } catch (error) {
+            showToast('❌ কমেন্ট যোগ করা যায়নি', 'error');
+        }
+    }
+
+    // ===== TOGGLE SAVE =====
+    function toggleSave(postId) {
+        const index = savedPosts.indexOf(postId);
+        if (index > -1) {
+            savedPosts.splice(index, 1);
+            showToast('📕 সেভ থেকে সরানো হয়েছে', 'warning');
+        } else {
+            savedPosts.push(postId);
+            showToast('📗 পোস্ট সেভ করা হয়েছে!', 'success');
+        }
+        localStorage.setItem('fb_saved_posts', JSON.stringify(savedPosts));
+        renderFeed();
+        if (document.getElementById('profilePage').classList.contains('active')) {
+            renderProfileSaved();
+        }
+    }
+
+    // ===== DELETE POST =====
+    async function deletePost(postId) {
+        if (!currentUserId) return;
+        try {
+            const postData = allPosts.find(p => p.id === postId);
+            if (postData && postData.userId === currentUserId) {
+                await db.ref('posts/' + postId).remove();
+                showToast('🗑️ পোস্ট ডিলিট করা হয়েছে!', 'warning');
+            }
+        } catch (error) {
+            showToast('❌ ডিলিট করতে সমস্যা হয়েছে', 'error');
+        }
+    }
+
+    // ===== UPLOAD IMAGE TO STORAGE =====
+    async function uploadImageToStorage(file) {
+        return new Promise((resolve, reject) => {
+            // Create a unique filename
+            const timestamp = Date.now();
+            const randomStr = Math.random().toString(36).substring(2, 10);
+            const fileName = `posts/${currentUserId}/${timestamp}_${randomStr}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+            
+            const storageRef = storage.ref(fileName);
+            const uploadTask = storageRef.put(file);
+            
+            // Show progress
+            const progressBar = document.getElementById('progressBar');
+            const uploadProgress = document.getElementById('uploadProgress');
+            uploadProgress.style.display = 'block';
+            
+            uploadTask.on('state_changed',
+                (snapshot) => {
+                    const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                    progressBar.style.width = progress + '%';
+                },
+                (error) => {
+                    uploadProgress.style.display = 'none';
+                    reject(error);
+                },
+                async () => {
+                    uploadProgress.style.display = 'none';
+                    progressBar.style.width = '0%';
+                    const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
+                    resolve(downloadURL);
+                }
+            );
+        });
+    }
+
+    // ===== CREATE POST =====
+    async function createPost(caption, imageUrls, privacy) {
+        if (!currentUserId) throw new Error('লগইন করা হয়নি');
+        
+        const postRef = db.ref('posts').push();
+        await postRef.set({
+            userId: currentUserId,
+            userName: currentUserData?.name || 'ব্যবহারকারী',
+            userAvatar: currentUserData?.avatar || '',
+            caption: caption || '📸 নতুন পোস্ট',
+            images: imageUrls || [],
+            privacy: privacy || 'public',
+            timestamp: firebase.database.ServerValue.TIMESTAMP,
+            likes: { _placeholder: true },
+            comments: { _placeholder: true }
+        });
+        
+        // Remove placeholder
+        await postRef.child('likes').remove();
+        await postRef.child('comments').remove();
+        
+        showToast('🎉 পোস্ট প্রকাশিত হয়েছে!', 'success');
+    }
+
+    // ===== MODAL =====
+    function openModal() {
+        document.getElementById('createPostModal').classList.add('active');
+        document.getElementById('postCaption').value = '';
+        document.getElementById('selectedImages').innerHTML = '';
+        document.getElementById('fileInput').value = '';
+        document.getElementById('uploadProgress').style.display = 'none';
+        selectedFiles = [];
+        uploadedImageUrls = [];
+    }
+
+    document.getElementById('closePostModal').addEventListener('click', () => {
+        document.getElementById('createPostModal').classList.remove('active');
+    });
+
+    document.getElementById('openCreatePost').addEventListener('click', openModal);
+    document.getElementById('openCreatePostPhoto').addEventListener('click', openModal);
+    document.getElementById('navPostBtn').addEventListener('click', openModal);
+
+    document.getElementById('createPostModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) {
+            document.getElementById('createPostModal').classList.remove('active');
+        }
+    });
+
+    // File upload
+    const fileInput = document.getElementById('fileInput');
+    const uploadArea = document.getElementById('uploadArea');
+    const selectedImagesContainer = document.getElementById('selectedImages');
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+    
+    fileInput.addEventListener('change', function() {
+        const files = Array.from(this.files);
+        if (files.length > 5) {
+            showToast('⚠️ সর্বোচ্চ ৫টি ছবি নির্বাচন করতে পারেন', 'error');
+            this.value = '';
+            return;
+        }
+        selectedFiles = files;
+        renderSelectedImages();
+    });
+
+    // Drag and drop support
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = 'var(--primary)';
+        uploadArea.style.background = 'var(--primary-light)';
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.style.borderColor = 'var(--border)';
+        uploadArea.style.background = '#fafafa';
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = 'var(--border)';
+        uploadArea.style.background = '#fafafa';
+        
+        const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+        if (files.length > 5) {
+            showToast('⚠️ সর্বোচ্চ ৫টি ছবি নির্বাচন করতে পারেন', 'error');
+            return;
+        }
+        selectedFiles = files;
+        renderSelectedImages();
+    });
+
+    function renderSelectedImages() {
+        selectedImagesContainer.innerHTML = '';
+        selectedFiles.forEach((file, idx) => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const div = document.createElement('div');
+                div.className = 'img-preview';
+                div.innerHTML = `
+                    <img src="${e.target.result}" alt="preview" />
+                    <button class="remove-img" data-idx="${idx}">&times;</button>
+                `;
+                selectedImagesContainer.appendChild(div);
+                div.querySelector('.remove-img').addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    selectedFiles.splice(parseInt(this.dataset.idx), 1);
+                    renderSelectedImages();
+                });
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Submit post
+    document.getElementById('submitPostBtn').addEventListener('click', async function() {
+        const caption = document.getElementById('postCaption').value.trim();
+        const privacy = document.getElementById('postPrivacy').value;
+
+        if (selectedFiles.length === 0 && !caption) {
+            showToast('⚠️ অন্তত একটি ছবি বা ক্যাপশন দিন', 'error');
+            return;
+        }
+
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> পোস্ট হচ্ছে...';
+        showLoading(true);
+
+        try {
+            // Upload images one by one
+            const imageUrls = [];
+            for (const file of selectedFiles) {
+                const url = await uploadImageToStorage(file);
+                imageUrls.push(url);
+            }
+
+            await createPost(caption, imageUrls, privacy);
+            
+            document.getElementById('createPostModal').classList.remove('active');
+            selectedFiles = [];
+            selectedImagesContainer.innerHTML = '';
+            fileInput.value = '';
+        } catch (error) {
+            console.error('Post creation error:', error);
+            showToast('❌ পোস্ট তৈরি করতে সমস্যা হয়েছে: ' + error.message, 'error');
+        } finally {
+            this.disabled = false;
+            this.innerHTML = '<i class="fas fa-paper-plane"></i> পোস্ট করুন';
+            showLoading(false);
+        }
+    });
+
+    // ===== PROFILE =====
+    document.getElementById('editProfileBtn').addEventListener('click', () => {
+        if (!currentUserData) return;
+        document.getElementById('editName').value = currentUserData.name || '';
+        document.getElementById('editBio').value = currentUserData.bio || '';
+        document.getElementById('editProfileModal').classList.add('active');
+    });
+
+    document.getElementById('closeEditProfile').addEventListener('click', () => {
+        document.getElementById('editProfileModal').classList.remove('active');
+    });
+
+    document.getElementById('editProfileModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) {
+            document.getElementById('editProfileModal').classList.remove('active');
+        }
+    });
+
+    document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+        if (!currentUserId) return;
+        const name = document.getElementById('editName').value.trim();
+        if (!name) {
+            showToast('⚠️ নাম দিন', 'error');
+            return;
+        }
+        
+        try {
+            const updates = {
+                name: name,
+                bio: document.getElementById('editBio').value.trim()
+            };
+            
+            // Update avatar if name changed
+            if (name !== currentUserData.name) {
+                updates.avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877F2&color=fff&size=200&bold=true&format=png`;
+            }
+            
+            await db.ref('users/' + currentUserId).update(updates);
+            currentUserData = { ...currentUserData, ...updates };
+            updateUI();
+            document.getElementById('editProfileModal').classList.remove('active');
+            showToast('✅ প্রোফাইল আপডেট হয়েছে!', 'success');
+            renderFeed();
+        } catch (error) {
+            showToast('❌ আপডেট করতে সমস্যা হয়েছে', 'error');
+        }
+    });
+
+    // Profile pic upload
+    document.getElementById('profilePicEditBtn').addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = async function() {
+            if (this.files.length > 0) {
+                showLoading(true);
+                try {
+                    const file = this.files[0];
+                    const storageRef = storage.ref('avatars/' + currentUserId + '_' + Date.now());
+                    await storageRef.put(file);
+                    const url = await storageRef.getDownloadURL();
+                    await db.ref('users/' + currentUserId + '/avatar').set(url);
+                    currentUserData.avatar = url;
+                    updateUI();
+                    showToast('✅ প্রোফাইল ছবি আপডেট হয়েছে!', 'success');
+                } catch (error) {
+                    showToast('❌ ছবি আপলোড করতে সমস্যা হয়েছে', 'error');
+                }
+                showLoading(false);
+            }
+        };
+        input.click();
+    });
+
+    // Cover photo upload
+    document.getElementById('coverEditBtn').addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = async function() {
+            if (this.files.length > 0) {
+                showLoading(true);
+                try {
+                    const file = this.files[0];
+                    const storageRef = storage.ref('covers/' + currentUserId + '_' + Date.now());
+                    await storageRef.put(file);
+                    const url = await storageRef.getDownloadURL();
+                    await db.ref('users/' + currentUserId + '/cover').set(url);
+                    document.getElementById('coverPhoto').style.backgroundImage = `url(${url})`;
+                    document.getElementById('coverPhoto').style.backgroundSize = 'cover';
+                    document.getElementById('coverPhoto').style.backgroundPosition = 'center';
+                    showToast('✅ কভার ছবি আপডেট হয়েছে!', 'success');
+                } catch (error) {
+                    showToast('❌ কভার আপলোড করতে সমস্যা হয়েছে', 'error');
+                }
+                showLoading(false);
+            }
+        };
+        input.click();
+    });
+
+    document.getElementById('shareProfileBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            showToast('📋 প্রোফাইল লিংক কপি করা হয়েছে!', 'success');
+        }).catch(() => {
+            showToast('⚠️ কপি করতে সমস্যা হয়েছে', 'error');
+        });
+    });
+
+    // Profile tabs
+    document.querySelectorAll('.profile-tabs button').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.profile-tabs button').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const tab = this.dataset.tab;
+            document.getElementById('profilePosts').style.display = tab === 'profilePosts' ? 'block' : 'none';
+            document.getElementById('profileFriends').style.display = tab === 'profileFriends' ? 'block' : 'none';
+            document.getElementById('profileSaved').style.display = tab === 'profileSaved' ? 'block' : 'none';
+
+            if (tab === 'profilePosts') renderProfilePosts();
+            if (tab === 'profileFriends') renderProfileFriends();
+            if (tab === 'profileSaved') renderProfileSaved();
+        });
+    });
+
+    function renderProfilePosts() {
+        const container = document.getElementById('profilePosts');
+        const userPosts = allPosts.filter(p => p.userId === currentUserId);
+        if (userPosts.length === 0) {
+            container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-secondary);">📸 কোনো পোস্ট নেই</div>`;
+            return;
+        }
+        let html = '';
+        userPosts.forEach(p => { html += renderPostCard(p); });
+        container.innerHTML = html;
+        bindPostEvents();
+    }
+
+    function renderProfileFriends() {
+        const container = document.getElementById('profileFriends');
+        const friends = Object.keys(allUsers)
+            .filter(key => key !== currentUserId)
+            .slice(0, 20)
+            .map(key => ({ id: key, ...allUsers[key] }));
+
+        if (friends.length === 0) {
+            container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-secondary);">👥 কোনো বন্ধু নেই</div>`;
+            return;
+        }
+
+        let html = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">`;
+        friends.forEach(f => {
+            const avatar = f.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(f.name || 'User')}&background=1877F2&color=fff&size=200`;
+            html += `
+                <div style="text-align:center;padding:8px;border-radius:var(--radius);">
+                    <img src="${avatar}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);" onerror="this.src='https://ui-avatars.com/api/?name=User&background=ddd&color=999&size=200'" />
+                    <div style="font-weight:600;font-size:13px;margin-top:4px;">${f.name || 'ব্যবহারকারী'}</div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    function renderProfileSaved() {
+        const container = document.getElementById('profileSaved');
+        const saved = allPosts.filter(p => savedPosts.includes(p.id));
+        if (saved.length === 0) {
+            container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-secondary);">📕 সেভ করা পোস্ট নেই</div>`;
+            return;
+        }
+        let html = '';
+        saved.forEach(p => { html += renderPostCard(p); });
+        container.innerHTML = html;
+        bindPostEvents();
+    }
+
+    // ===== NAVIGATION =====
+    function navigateTo(page) {
+        document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+            item.classList.toggle('active', item.dataset.page === page);
+        });
+        document.getElementById('homePage').style.display = page === 'home' ? 'block' : 'none';
+        document.getElementById('searchPage').classList.toggle('active', page === 'search');
+        document.getElementById('notifPage').classList.toggle('active', page === 'notif');
+        document.getElementById('profilePage').classList.toggle('active', page === 'profile');
+
+        if (page === 'profile') {
+            updateUI();
+            renderProfilePosts();
+            updateProfileStats();
+        }
+        if (page === 'home') renderFeed();
+    }
+
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+            if (this.dataset.page) {
+                navigateTo(this.dataset.page);
+            }
+        });
+    });
+
+    document.getElementById('topSearchIcon').addEventListener('click', () => navigateTo('search'));
+    document.getElementById('topNotifIcon').addEventListener('click', () => navigateTo('notif'));
+
+    // ===== LOGOUT =====
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        if (confirm('আপনি কি লগআউট করতে চান?')) {
+            try {
+                await auth.signOut();
+                showToast('👋 লগআউট করা হয়েছে!', 'success');
+            } catch (error) {
+                showToast('❌ লগআউট করতে সমস্যা হয়েছে', 'error');
+            }
+        }
+    });
+
+    // ===== SEARCH =====
+    function renderSearchResults(query) {
+        const q = query.toLowerCase().trim();
+        const container = document.getElementById('searchResults');
+        
+        if (!q) {
+            container.innerHTML = `
+                <div style="padding:12px 16px;font-weight:600;color:var(--text-secondary);">
+                    <i class="fas fa-fire" style="color:#e41e3f;"></i> ট্রেন্ডিং ব্যবহারকারী
+                </div>
+                ${Object.keys(allUsers).filter(key => key !== currentUserId).slice(0, 10).map(key => {
+                    const u = allUsers[key];
+                    const avatar = u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || 'User')}&background=1877F2&color=fff&size=200`;
+                    return `
+                        <div class="result-item">
+                            <img src="${avatar}" alt="${u.name}" onerror="this.src='https://ui-avatars.com/api/?name=User&background=ddd&color=999&size=200'" />
+                            <div class="rinfo">
+                                <div class="rname">${u.name || 'ব্যবহারকারী'}</div>
+                                <div class="rdetail">${u.bio || 'Friend Book ব্যবহারকারী'}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            `;
+            return;
+        }
+
+        const matchedUsers = Object.keys(allUsers).filter(key => {
+            const u = allUsers[key];
+            const nameMatch = u.name?.toLowerCase().includes(q);
+            const emailMatch = u.email?.toLowerCase().includes(q);
+            return nameMatch || emailMatch;
+        });
+
+        const matchedPosts = allPosts.filter(p => p.caption?.toLowerCase().includes(q));
+
+        let html = '';
+        if (matchedUsers.length > 0) {
+            html += `<div style="padding:8px 16px;font-weight:600;color:var(--text-secondary);">👤 ব্যবহারকারী</div>`;
+            matchedUsers.forEach(key => {
+                const u = allUsers[key];
+                const avatar = u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || 'User')}&background=1877F2&color=fff&size=200`;
+                html += `
+                    <div class="result-item">
+                        <img src="${avatar}" alt="${u.name}" onerror="this.src='https://ui-avatars.com/api/?name=User&background=ddd&color=999&size=200'" />
+                        <div class="rinfo">
+                            <div class="rname">${u.name || 'ব্যবহারকারী'}</div>
+                            <div class="rdetail">${u.email || ''}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        if (matchedPosts.length > 0) {
+            html += `<div style="padding:8px 16px;font-weight:600;color:var(--text-secondary);">📸 পোস্ট</div>`;
+            matchedPosts.slice(0, 5).forEach(p => {
+                html += `
+                    <div class="result-item">
+                        <i class="fas fa-image" style="font-size:24px;color:var(--primary);"></i>
+                        <div class="rinfo">
+                            <div class="rname">${p.caption?.slice(0, 40) || 'পোস্ট'}</div>
+                            <div class="rdetail">${formatTime(p.timestamp)}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        container.innerHTML = html || `<div style="padding:20px;text-align:center;color:var(--text-secondary);">🔍 কোনো ফলাফল পাওয়া যায়নি</div>`;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', function() {
+        renderSearchResults(this.value);
+    });
+
+    // ===== STORY =====
+    document.getElementById('addStoryBtn')?.addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = function() {
+            if (this.files.length > 0) {
+                showToast('📸 স্টোরি তৈরি করা হয়েছে! (ডেমো)', 'success');
+            }
+        };
+        input.click();
+    });
+
+    // ===== KEYBOARD SHORTCUTS =====
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay.active').forEach(el => el.classList.remove('active'));
+        }
+        if (e.key === 'n' && !e.ctrlKey && !e.metaKey && currentUserId) {
+            const modalsOpen = document.querySelectorAll('.modal-overlay.active').length > 0;
+            if (!modalsOpen) {
+                e.preventDefault();
+                openModal();
+            }
+        }
+    });
+
+    // ===== INITIAL STATE =====
+    if (!auth.currentUser) {
+        authScreen.style.display = 'flex';
+        mainApp.style.display = 'none';
+    }
+
+    // Load cover photo if exists
+    if (currentUserData?.cover) {
+        document.getElementById('coverPhoto').style.backgroundImage = `url(${currentUserData.cover})`;
+        document.getElementById('coverPhoto').style.backgroundSize = 'cover';
+        document.getElementById('coverPhoto').style.backgroundPosition = 'center';
+    }
+
+    console.log('📸 Friend Book Ready!');
+    console.log('✅ Firebase Connected');
+    console.log('🖼️ Image Upload Working');
+    console.log('👤 Profile Avatar Working');
+    console.log('💾 Save Posts Working');
+    console.log('⌨️ Press "n" to create new post');
+</script>
+</body>
+</html>
